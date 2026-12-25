@@ -5,7 +5,7 @@
 [![Backend](https://img.shields.io/badge/Renderer-Dante%20Vulkan%20%2B%20Xenos-red.svg)]()
 [![Recomp](https://img.shields.io/badge/Recompilation-ReXGlue%20v0.10.0-purple.svg)]()
 [![Launcher](https://img.shields.io/badge/Launcher-Qt6%20PT--BR-brightgreen.svg)]()
-[![Release](https://img.shields.io/badge/Release-v0.9.0--beta--linux-blue.svg)](../../releases/tag/v0.9.0-beta-linux)
+[![Release](https://img.shields.io/badge/Release-v0.9.1--beta--linux-blue.svg)](../../releases/tag/v0.9.1-beta-linux)
 
 Este repositório centraliza as **releases prontas para jogar (AppImage x86_64)**, documentação, manual técnico e histórico de versões do port nativo de **Dante's Inferno** (Xbox 360) para Linux e Steam Deck, utilizando recompilação estática antecipada (*Ahead-Of-Time* — AOT) e **Vulkan Nativo**.
 
@@ -27,12 +27,12 @@ Este repositório centraliza as **releases prontas para jogar (AppImage x86_64)*
 
 ### Passo 1: Baixar o AppImage
 Baixe o arquivo mais recente na aba **[Releases](../../releases/latest)**:
-* `DantesInferno-Linux-v0.9.0-beta-linux-x86_64.AppImage`
+* `DantesInferno-Linux-v0.9.1-beta-linux-x86_64.AppImage`
 
 ### Passo 2: Dar permissão de execução e abrir
 ```bash
-chmod +x DantesInferno-Linux-v0.9.0-beta-linux-x86_64.AppImage
-./DantesInferno-Linux-v0.9.0-beta-linux-x86_64.AppImage
+chmod +x DantesInferno-Linux-v0.9.1-beta-linux-x86_64.AppImage
+./DantesInferno-Linux-v0.9.1-beta-linux-x86_64.AppImage
 ```
 *(Ou clique com o botão direito no arquivo → Propriedades → Permissões → "Permitir executar como programa" e dê duplo clique).*
 
@@ -44,16 +44,22 @@ chmod +x DantesInferno-Linux-v0.9.0-beta-linux-x86_64.AppImage
 
 ---
 
-## ✨ Destaques da Versão `v0.9.0-beta-linux`
+## ✨ Destaques da Versão `v0.9.1-beta-linux`
 
-Baseado no projeto original **[florinp93/hells-gate-recomp](https://github.com/florinp93/hells-gate-recomp)** (sincronizado até o commit **`3ce28ec`**) com melhorias e correções dedicadas ao Linux:
+Baseado no projeto original **[florinp93/hells-gate-recomp](https://github.com/florinp93/hells-gate-recomp)** (sincronizado até **`v0.8.8-beta`** / commit **`e273597`**) com melhorias e correções dedicadas ao Linux e Steam Deck:
 
-### 🎨 Gráficos e Desempenho
-* **Renderizador Nativo Vulkan "Dante" (`--renderer=dante`)**: 100% funcional no Linux (X11 e Wayland via SDL3) rodando a **60 FPS cravados**, com suporte a taxas de quadros destravadas (60/120/180/240 FPS), anti-aliasing **SMAA**, sombras em alta resolução (`1x`–`4x`) e resolução até **4K UHD**.
-* **V-Sync Estrito (`VK_PRESENT_MODE_FIFO_KHR`)**: elimina completamente o *screen tearing* quando "Sincronização vertical" está marcada no Launcher.
-* **Ultrawide 21:9 Hor+ com Menus/HUD em 16:9 Centralizado** e **Glifos Kenney's Input Prompts** (129 ícones embutidos para PlayStation, Xbox e Teclado/Mouse).
-* **Texture Studio & Mod Loader**: carregamento nativo de mods de textura em tempo real no Dante Renderer.
-* **Fallback Xenos (`--renderer=xenos`)**: mantido como alternativa selecionável na aba *Gráficos*.
+### 🎨 Gráficos, Menu In-Game e Desempenho
+* **Menu In-Game `Options → Video`**: altere resolução, proporção de tela, taxa de quadros, qualidade de sombras, filtragem anisotrópica, SMAA, tela cheia e contador de FPS em tempo real dentro do jogo — **sincronizado bidirecionalmente com o Launcher Qt6**.
+* **Cache Unificado de Shaders e Pipelines**: todas as resoluções e proporções compartilham o mesmo cache sem precisar recompilar shaders ao alterar a resolução.
+* **Suporte Nativo a 16:10 (Steam Deck / Notebooks)** + **Ultrawide 21:9/32:9 Hor+** com Menus/HUD em 16:9 centralizado.
+* **Glifos de Teclado Nativos no Linux (`stb_truetype` + `Fontconfig`)** + **HiDPI automático** + 129 ícones Kenney's Input Prompts (PlayStation, Xbox e Teclado/Mouse).
+* **Renderizador Nativo Vulkan "Dante" (`--renderer=dante`)** com **V-Sync Estrito (`VK_PRESENT_MODE_FIFO_KHR`)**, SMAA, sombras até `4x`, Mod Loader de texturas e fallback Xenos.
+
+### 🛠️ Estabilidade, Steam Deck & Diagnóstico
+* **Correção de Crash `SIGABRT` no Steam Deck / Múltiplos Controles**: leitura de controles do overlay de Cheats e Hold-Skip migrada para **SDL3 direto na UI thread**, eliminando *data races* em `InputSystem::RefreshDevices()`, além de ativar corretamente `SharedAssignment` no Linux.
+* **Correção do RenderDoc no SteamOS**: só anexa ao `librenderdoc.so` se já estiver previamente injetado (`RTLD_NOLOAD`), evitando carregar o `renderdoc-minimal` do SteamOS automaticamente.
+* **Watchdog de Travamentos & Proteção do Mouse**: monitora congelamentos em segundo plano, libera automaticamente o cursor/mouse se travar, gera `logs/hang_report_*.log` (estado das threads Linux) e `logs/crash_backtrace.log` em sinais fatais.
+* **Blindagens contra Crashes & XMA**: proteções em lookups de assets, áudio sem decodificador, vídeos e recuperação de streams XMA corrompidos.
 
 ### 🔊 Áudio Limpo no Linux
 * **Zero picotes / estalos in-game**: priorização automática do driver SDL3 `pulseaudio,pipewire,alsa` (evitando *xruns* do callback RT do PipeWire em DACs/headsets USB sob carga 3D).
@@ -65,7 +71,7 @@ Baseado no projeto original **[florinp93/hells-gate-recomp](https://github.com/f
   - **One-Hit Kill** (morte instantânea em inimigos)
   - **Damage Multiplier** (`1.0x` / `2.0x` / `4.0x`)
   - **Game Speed** (`0.5x` / `1.0x` / `1.5x` / `2.0x`)
-  - **Hold L3/R3 to Skip**: segure o clique do analógico esquerdo (**`L3`**), direito (**`R3`**) ou **`Ctrl Direito`** durante qualquer cutscene ou vídeo (FMV) para avançar em **20x** com áudio mutado e **risco zero de *softlock***.
+  - **Hold L3/R3 to Skip**: segure o clique do analógico esquerdo (**`L3`**), direito (**`R3`**) ou **`Ctrl Direito`** durante qualquer cutscene 3D ou vídeo pré-renderizado (**FMV / VP6**) para avançar em **35x** com áudio sincronizado/mutado e **risco zero de *softlock***.
 
 ### 🖥️ Launcher Qt6 Nativo (100% em PT-BR)
 * 5 abas completas: **`JOGAR`**, **`GRÁFICOS`**, **`ÁUDIO`**, **`IDIOMA`** e **`SISTEMA`**.
@@ -79,7 +85,8 @@ Baseado no projeto original **[florinp93/hells-gate-recomp](https://github.com/f
 | Atalho / Botão | Ação |
 | :--- | :--- |
 | **`Start` → `Cheats`** ou **`F4`** | Abre / fecha o menu in-game de **Cheats** |
-| **Segurar `L3` ou `R3`** *(ou `Ctrl Direito`)* | **Fast-Forward seguro (20x)** para acelerar cutscenes e FMVs (sem conflitar com `L3+R3` da Redemption) |
+| **Segurar `L3` ou `R3`** *(ou `Ctrl Direito`)* | **Fast-Forward seguro (35x)** para acelerar cutscenes 3D e vídeos FMV (sem conflitar com `L3+R3` da Redemption) |
+| **`Start` → `Options` → `Video`** | Ajustes gráficos em tempo real (resolução, 16:10/21:9, FPS, sombras, SMAA, contador de FPS) |
 | **`F1`** | Ativa / desativa o overlay de FPS e tempo de quadro |
 | **`F7`** | Abre / fecha a lista de **Conquistas** |
 | **`Alt + F4`** | Fecha o jogo imediatamente |
@@ -90,13 +97,13 @@ Baseado no projeto original **[florinp93/hells-gate-recomp](https://github.com/f
 ## 📚 Documentação Adicional
 
 * **[MANUAL_LINUX.md](MANUAL_LINUX.md)** — Manual completo do Launcher Qt6, aba Sistema, Cheats, compilação manual e solução de problemas.
-* **[CHANGELOG.md](CHANGELOG.md)** — Histórico detalhado desde a `v0.5.0-alpha` até a `v0.9.0-beta-linux`.
+* **[CHANGELOG.md](CHANGELOG.md)** — Histórico detalhado desde a `v0.5.0-alpha` até a `v0.9.1-beta-linux`.
 
 ---
 
 ## 🏆 Créditos e Reconhecimentos
 
-* **[hells-gate-recomp](https://github.com/florinp93/hells-gate-recomp)** — Por **florinp93** e colaboradores do projeto original (base sincronizada até o commit `3ce28ec`).
+* **[hells-gate-recomp](https://github.com/florinp93/hells-gate-recomp)** — Por **florinp93** e colaboradores do projeto original (base sincronizada até **`v0.8.8-beta`** / commit `e273597`).
 * **[ReXGlue SDK](https://github.com/rexglue/rexglue-sdk)** — Recompiler estático PowerPC → C++23.
 * **[DiligentCore](https://github.com/DiligentGraphics/DiligentCore)** — Engine Vulkan utilizada pelo Dante Renderer.
 * **[XboxDev / extract-xiso](https://github.com/XboxDev/extract-xiso)** — Extração open-source de ISOs de Xbox 360.

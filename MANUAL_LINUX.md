@@ -1,5 +1,5 @@
 # Manual Completo — Dante's Inferno (Port Nativo Linux)
-## Versão `v0.9.0-beta-linux` (AppImage x86_64 / ELF / Vulkan Nativo)
+## Versão `v0.9.1-beta-linux` (AppImage x86_64 / ELF / Vulkan Nativo)
 
 Este manual cobre tanto o uso completo do **AppImage e do Launcher Qt6 (para jogadores)** quanto a **compilação manual a partir do código-fonte (para desenvolvedores)**.
 
@@ -37,11 +37,11 @@ O **Hell's Gate Recomp (Linux Port)** não utiliza emulação em tempo de execu�
 
 ### 2.1. Execução do AppImage
 
-Baixe `DantesInferno-Linux-v0.9.0-beta-linux-x86_64.AppImage` na página de [Releases](../../releases) e execute:
+Baixe `DantesInferno-Linux-v0.9.1-beta-linux-x86_64.AppImage` na página de [Releases](../../releases) e execute:
 
 ```bash
-chmod +x DantesInferno-Linux-v0.9.0-beta-linux-x86_64.AppImage
-./DantesInferno-Linux-v0.9.0-beta-linux-x86_64.AppImage
+chmod +x DantesInferno-Linux-v0.9.1-beta-linux-x86_64.AppImage
+./DantesInferno-Linux-v0.9.1-beta-linux-x86_64.AppImage
 ```
 
 A janela do Launcher abre **centralizada automaticamente** no monitor ativo.
@@ -68,7 +68,8 @@ A janela do Launcher abre **centralizada automaticamente** no monitor ativo.
 * **Qualidade das Sombras (Dante)**: escala de mapa de sombras de `1x` a `4x`.
 * **Sincronização Vertical (V-Sync)**: utiliza **`VK_PRESENT_MODE_FIFO_KHR`** estrito no Dante Renderer, eliminando completamente o *screen tearing*.
 * **Taxa de Atualização (FPS)**: suporta 60, 120, 180 e 240 Hz (com interface/menus mantidos em 60 Hz para estabilidade).
-* **Tela Cheia / Ultrawide (21:9 Hor+)**: menus e HUD são mantidos centralizados em 16:9 automaticamente em telas ultrawide.
+* **Tela Cheia / 16:10 / Ultrawide (21:9 e 32:9 Hor+)**: suporte nativo a **16:10** (Steam Deck) e telas ultrawide com menus e HUD centralizados em 16:9.
+* **Menu In-Game `Options → Video`**: permite ajustar resolução, proporção, FPS, sombras, filtragem anisotrópica, SMAA, tela cheia e contador de FPS em tempo real dentro do jogo, com sincronização automática entre `dantes_inferno.toml` e o Launcher Qt6.
 * **Filtro Anisotrópico**: até `16x`.
 
 > **Nota sobre o primeiro carregamento:** na primeira vez que você visita novas áreas no **Dante Renderer**, podem ocorrer breves quedas de 2–5 FPS enquanto novos pipelines Vulkan são compilados. Eles são gravados em `cache/dante/pipelines.bin` e pré-compilados nas sessões seguintes, mantendo **60.0 FPS cravados**.
@@ -119,7 +120,7 @@ Durante o gameplay, aperte **Start** e selecione **`Cheats`** (ou pressione **`F
   2. **One-Hit Kill (`ON` / `OFF`)**: qualquer ataque derrota inimigos instantaneamente.
   3. **Damage Multiplier (`1.0x` / `2.0x` / `4.0x`)**: multiplica o dano causado aos inimigos.
   4. **Game Speed (`0.5x` / `1.0x` / `1.5x` / `2.0x`)**: ajusta a velocidade geral do jogo.
-  5. **Hold L3/R3 to Skip (`ON` / `OFF`, padrão `ON`)**: segure o clique do analógico esquerdo (**`L3`**), do analógico direito (**`R3`**) ou **`Ctrl Direito`** no teclado por mais de `0,25s` durante qualquer cutscene ou vídeo (FMV) para acelerar em **20x** com áudio mutado e indicador `>> FAST FORWARD (20x)`. Soltar o botão restaura tudo instantaneamente, executando todos os gatilhos de fase sem risco de *softlock* e sem conflitar com `L3+R3` (Redemption).
+  5. **Hold L3/R3 to Skip (`ON` / `OFF`, padrão `ON`)**: segure o clique do analógico esquerdo (**`L3`**), do analógico direito (**`R3`**) ou **`Ctrl Direito`** no teclado por mais de `0,25s` durante qualquer cutscene 3D ou vídeo pré-renderizado (**FMV / VP6**) para acelerar em **35x** com áudio sincronizado/mutado e indicador `>> FAST FORWARD (35x)`. Soltar o botão restaura tudo instantaneamente, executando todos os gatilhos de fase sem risco de *softlock* e sem conflitar com `L3+R3` (Redemption).
 
 ---
 
@@ -163,8 +164,8 @@ ctest --test-dir out/build/linux-native --output-on-failure
 
 ## 5. Resolução de Problemas e Dicas
 
-* **Áudio (overrides manuais):** por padrão o port usa `SDL_AUDIO_DRIVER=pulseaudio,pipewire,alsa`. Caso deseje testar outro driver explicitamente, basta rodar `SDL_AUDIO_DRIVER=pipewire ./DantesInferno-Linux-v0.9.0-beta-linux-x86_64.AppImage` ou `SDL_AUDIO_DRIVER=alsa ...`.
-* **Logs de diagnóstico:** ficam salvos em `<pasta_de_dados>/logs/dantes_inferno.log`.
+* **Áudio (overrides manuais):** por padrão o port usa `SDL_AUDIO_DRIVER=pulseaudio,pipewire,alsa`. Caso deseje testar outro driver explicitamente, basta rodar `SDL_AUDIO_DRIVER=pipewire ./DantesInferno-Linux-v0.9.1-beta-linux-x86_64.AppImage` ou `SDL_AUDIO_DRIVER=alsa ...`.
+* **Logs de diagnóstico e Watchdog:** ficam salvos em `<pasta_de_dados>/logs/dantes_inferno.log`. Em caso de congelamento (>5 s), o **Watchdog** libera automaticamente o mouse/cursor e grava `<pasta_de_dados>/logs/hang_report_*.log`; em sinais fatais, grava `crash_backtrace.log`.
 * **Cache de pipelines Vulkan:** salvo em `<pasta_de_dados>/cache/dante/`. Se atualizar o driver de vídeo e notar qualquer artefato, basta apagar essa pasta para o cache ser regenerado automaticamente.
 * **Overlay de FPS / Conquistas:** use **`F1`** para FPS, **`F7`** para a lista de Conquistas, **`F4`** (ou **Start → Cheats**) para o menu de Cheats e **`Alt+F4`** para sair imediatamente.
-* **MangoHud:** basta executar `MANGOHUD=1 ./DantesInferno-Linux-v0.9.0-beta-linux-x86_64.AppImage`.
+* **MangoHud:** basta executar `MANGOHUD=1 ./DantesInferno-Linux-v0.9.1-beta-linux-x86_64.AppImage`.

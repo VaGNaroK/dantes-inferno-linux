@@ -4,6 +4,32 @@ Todas as alterações notáveis neste projeto serão documentadas neste arquivo.
 
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/) e este projeto segue o versionamento semântico.
 
+## [0.9.1-beta-linux] — 2026-12-25
+
+Atualização focada em estabilidade (incluindo correções de crashes no Steam Deck / SteamOS), sincronização seletiva com o projeto original até **`v0.8.8-beta`** (`e273597`), menu **Options → Video** in-game sincronizado com o Launcher Qt6, **Fast-Forward 35x** funcionando também em vídeos FMV (VP6) e **Watchdog de travamentos** com proteção contra sequestro do mouse.
+
+### 📦 Base do Projeto Original (`3ce28ec..e273597` / `v0.8.8-beta`)
+* **Menu In-Game Options → Video (`src/video_menu.{h,cpp}`)**: altere resolução, proporção de tela, taxa de quadros, qualidade de sombras, filtragem anisotrópica, SMAA, tela cheia e contador de FPS em tempo real dentro do jogo.
+* **Cache Unificado de Shaders e Pipelines**: shaders traduzidos agora leem a escala de render target via *system constants*, compartilhando o mesmo cache entre todas as resoluções e proporções sem recompilar shaders ao trocar de resolução.
+* **Suporte Nativo a Proporção 16:10**: renderização anamórfica nativa sem tarjas pretas em Steam Deck e notebooks 16:10.
+* **Glifos de Teclado Nativos no Linux + HiDPI**: rótulos de teclas renderizados via `stb_truetype` + `Fontconfig` no Linux, além de detecção automática de resolução real em telas HiDPI via SDL3.
+* **Blindagens contra Crashes & Recuperação de Áudio XMA**: proteção contra crashes em lookups de assets (`asset_hooks.cpp`), áudio sem decodificador (`audio_hooks.cpp`), vídeos (`movie_hooks.cpp`), recuperação de streams XMA corrompidos (`xma_context.cpp` / `xma_decoder.cpp`) e *sleep* de GPU fence em todos os builds (`fence_wait_hooks.cpp`).
+* **CLI `--game` e Leitura Read-Only de `tu/default.xexp`**: permite apontar para uma pasta de jogo somente-leitura usando o Title Update 2 embutido em `tu/`.
+
+### ✨ Novas Modificações e Correções do Port Linux
+* **Correção de Crash `SIGABRT` no Steam Deck / Múltiplos Controles (Issue #2)**:
+  - Eliminado o *data race* entre a UI thread (`CheatsDialog`) e o guest thread em `InputSystem::RefreshDevices()`: o overlay de Cheats e o Hold-Skip agora leem botões e analógicos diretamente via **SDL3** (`SDL_GetGamepads` / `SDL_GetGamepadButton` / `SDL_GetGamepadAxis`) na própria UI thread.
+  - Corrigido `dynamic_cast<rex::input::InputSystem*>` → `static_cast` em `src/dantes_inferno_app.h`, ativando corretamente o `SharedAssignment` (múltiplos controles) e a detecção automática de glifos no Linux.
+* **Correção do RenderDoc no SteamOS / Steam Deck (Issue #2)**:
+  - `RenderDocAPI::CreateIfConnected()` no SDK (`src/ui/renderdoc_api.cpp`) agora verifica `dlopen(..., RTLD_NOW | RTLD_NOLOAD)` no Linux antes de carregar `librenderdoc.so`, evitando que o `renderdoc-minimal` pré-instalado no SteamOS seja ativado automaticamente.
+* **Fast-Forward 35x em Cutscenes e Vídeos FMV (VP6)**:
+  - **Hold `L3`/`R3` (ou `Ctrl Direito`)** agora acelera em **35x** tanto cutscenes 3D quanto vídeos FMV pré-renderizados (VP6) sem dessincronizar o áudio, graças ao *fast-drain* sincronizado no `SDLAudioDriver::SubmitFrame` e ao controle de taxa de `PresentTexture` sem recriar o swapchain Vulkan.
+* **Watchdog de Travamentos & Proteção contra Sequestro de Mouse (`src/hang_watchdog.h`)**:
+  - Thread independente monitora o contador de frames e o *heartbeat* da UI thread: em congelamentos (>5 s) libera imediatamente mouse/cursor, restaura `time_scalar = 1.0` e grava `logs/hang_report_*.log` com o estado das threads Linux (`/proc/self/task/*/wchan`); em travamentos irrecuperáveis (>15 s) encerra o processo para devolver o controle do desktop.
+  - Handlers de sinais fatais (`SIGSEGV`/`SIGABRT`/`SIGBUS`/`SIGFPE`/`SIGILL`) gravam `logs/crash_backtrace.log`.
+* **Sincronização Launcher Qt6 ↔ Menu Video In-Game (`launcher-linux/game_config.cpp`)**:
+  - O Launcher Qt6 agora passa `--config=<dados>/dantes_inferno.toml` ao iniciar o jogo e sincroniza bidirecionalmente as configurações gráficas entre `launcher.ini` e `dantes_inferno.toml`.
+
 ## [0.9.0-beta-linux] — 2026-11-23
 
 Marco principal do port nativo Linux x86_64: sincronizado com o projeto original (`florinp93/hells-gate-recomp`) até o commit **`3ce28ec`** (pós-`v0.8.6-beta-hotfix`) e com correções definitivas de vídeo (**Dante Renderer Vulkan**), áudio sem cortes no PipeWire/USB, **V-Sync estrito sem tearing**, **menu in-game de Cheats + Hold L3/R3 to Skip**, e empacotamento **AppImage x86_64** pronto para uso.
